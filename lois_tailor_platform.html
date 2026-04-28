@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOIS TAILOR — 촬영 기획</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Noto+Sans+KR:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --dark: #1A1714;
+    --gold: #B8964E;
+    --gold-light: #D4AF72;
+    --muted: #7A7470;
+    --border: #DDD8CF;
+    --card: #FDFAF5;
+    --red: #C0392B;
+    --green: #2E7D52;
+    --blue: #2C5F8A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--dark);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: var(--dark);
+  }
+  .site-title span { color: var(--gold); }
+  .site-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 48px 32px; }
+
+  /* ── TAB NAV ── */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .tab-btn.active {
+    color: var(--dark);
+    border-bottom-color: var(--gold);
+    font-weight: 500;
+  }
+  .tab-btn:hover:not(.active) { color: var(--dark); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+
+  /* ── BLIND BRAINSTORM ── */
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .member-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .member-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .member-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+  }
+  .member-role {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .lock-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .lock-badge:hover { background: var(--gold); }
+  .lock-badge svg { width: 13px; height: 13px; fill: white; }
+
+  .member-body { padding: 20px 24px; }
+
+  /* locked state */
+  .locked-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px 0;
+    color: var(--muted);
+  }
+  .locked-overlay svg { width: 24px; height: 24px; opacity: 0.3; }
+  .locked-overlay span { font-size: 12px; letter-spacing: 0.05em; }
+
+  .pin-form { display: flex; flex-direction: column; gap: 8px; }
+  .pin-input {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-align: center;
+    background: var(--cream);
+    color: var(--dark);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .pin-input:focus { border-color: var(--gold); }
+  .pin-input.error { border-color: var(--red); }
+  .pin-submit {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pin-submit:hover { background: var(--gold); }
+  .pin-hint { font-size: 11px; color: var(--muted); text-align: center; }
+
+  /* unlocked content */
+  .content-area {
+    display: none;
+  }
+  .idea-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .idea-item {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .idea-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .idea-add {
+    width: 100%;
+    border: 1px dashed var(--border);
+    background: none;
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .idea-add:hover { border-color: var(--gold); color: var(--dark); }
+
+  .new-idea-form { display: flex; gap: 6px; margin-top: 6px; }
+  .new-idea-input {
+    flex: 1;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    background: var(--cream);
+    color: var(--dark);
+    outline: none;
+  }
+  .new-idea-ok {
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 0 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .lock-again {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: right;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    transition: all 0.2s;
+  }
+  .lock-again:hover { color: var(--dark); text-decoration-color: var(--dark); }
+
+  /* ── CONFIRMED TABLE ── */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr { background: var(--dark); }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gold-light);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #EDE8DF; }
+  td { padding: 12px 16px; color: var(--dark); vertical-align: top; line-height: 1.5; }
+
+  .platform-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .tag-reels { background: #EDE0F5; color: #5B2C8A; }
+  .tag-feed  { background: #FFF0D6; color: #7A4A00; }
+  .tag-blog  { background: #D6EAF5; color: #1A4F7A; }
+  .tag-meta  { background: #D6F0E0; color: #1A5E3A; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .s-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .s-confirmed { background: #D6F0E0; color: #1A5E3A; }
+  .s-confirmed .s-dot { background: #2E7D52; }
+  .s-pending { background: #FFF0D6; color: #7A4A00; }
+  .s-pending .s-dot { background: #C17D00; }
+  .s-draft { background: #EDE8DF; color: #5A5550; }
+  .s-draft .s-dot { background: #888; }
+
+  .add-row-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px dashed var(--border);
+    padding: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .add-row-btn:hover { background: #EDE8DF; color: var(--dark); }
+
+  /* ── INFO BAR ── */
+  .info-bar {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    background: var(--dark);
+    border-radius: 4px;
+  }
+  .info-item { display: flex; flex-direction: column; gap: 3px; }
+  .info-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+  }
+  .info-val { font-size: 13px; color: white; }
+
+  /* ── SHOOTING DAY ── */
+  .shooting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+  .shoot-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+  }
+  .shoot-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .shoot-card-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 16px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .check-item input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: var(--gold);
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .check-item label { cursor: pointer; color: var(--dark); }
+  .check-item input:checked + label { color: var(--muted); text-decoration: line-through; }
+
+  @media (max-width: 768px) {
+    .site-header { padding: 20px 20px; }
+    .container { padding: 32px 16px; }
+    .members-grid { grid-template-columns: 1fr; }
+    .shooting-grid { grid-template-columns: 1fr; }
+    .info-bar { flex-wrap: wrap; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-title">LOIS <span>TAILOR</span> — 촬영 기획</div>
+  <div class="site-meta">SHOOTING DATE · 2025.05.07</div>
+</header>
+
+<div class="container">
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('brainstorm')">브레인스토밍</button>
+    <button class="tab-btn" onclick="switchTab('confirmed')">확정 콘텐츠</button>
+    <button class="tab-btn" onclick="switchTab('shooting')">촬영 체크리스트</button>
+  </nav>
+
+  <!-- ══ TAB 1: BRAINSTORM ══ -->
+  <div class="tab-panel active" id="tab-brainstorm">
+    <div class="section-label">Blind Brainstorm</div>
+    <div class="section-title">아이디어 교환</div>
+    <div class="section-desc">
+      각자의 아이디어는 PIN 입력 후에만 열람 가능합니다.<br>
+      모든 팀원이 작성을 마친 후 공개하세요.
+    </div>
+
+    <div class="members-grid">
+
+      <!-- 김창용 -->
+      <div class="member-card" id="card-0">
+        <div class="member-header">
+          <div>
+            <div class="member-name">김창용</div>
+            <div class="member-role">팀원</div>
+          </div>
+          <div class="lock-badge" onclick="toggleLock(0)">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2zM7 6a5 5 0 0110 0v2H7V6zm5 9a2 2 0 110-4 2 2 0 010 4z"/></svg>
+          </div>
+        </div>
+        <div class="member-body">
+          <div class="locked-overlay" id="locked-0">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2z"/></svg>
+            <span>PIN을 입력하세요</span>
+            <div class="pin-form">
+              <input class="pin-input" id="pin-0" type="password" maxlength="4" placeholder="• • • •" oninput="this.classList.remove('error')">
+              <button class="pin-submit" onclick="unlock(0, '1111')">열람하기</button>
+              <div class="pin-hint">PIN: 개인 지정 번호</div>
+            </div>
+          </div>
+          <div class="content-area" id="content-0">
+            <ul class="idea-list" id="ideas-0">
+              <li class="idea-item"><span class="idea-num">01</span><span>피팅룸에서 정장 입는 순간 — 거울 반사 포함한 연출컷</span></li>
+              <li class="idea-item"><span class="idea-num">02</span><span>원단 텍스처 클로즈업 → 슬로우 팬 릴스</span></li>
+              <li class="idea-item"><span class="idea-num">03</span><span>정장 한 벌 완성까지 타임랩스 or 공정 컷</span></li>
+            </ul>
+            <button class="idea-add" onclick="showAddForm(0)">+ 아이디어 추가</button>
+            <div class="new-idea-form" id="form-0" style="display:none">
+              <input class="new-idea-input" id="input-0" placeholder="아이디어를 입력하세요" onkeydown="if(event.key==='Enter') addIdea(0)">
+              <button class="new-idea-ok" onclick="addIdea(0)">추가</button>
+            </div>
+            <div class="lock-again" onclick="relock(0)">🔒 다시 잠그기</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 신선호 -->
+      <div class="member-card" id="card-1">
+        <div class="member-header">
+          <div>
+            <div class="member-name">신선호</div>
+            <div class="member-role">팀원</div>
+          </div>
+          <div class="lock-badge" onclick="toggleLock(1)">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2zM7 6a5 5 0 0110 0v2H7V6zm5 9a2 2 0 110-4 2 2 0 010 4z"/></svg>
+          </div>
+        </div>
+        <div class="member-body">
+          <div class="locked-overlay" id="locked-1">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2z"/></svg>
+            <span>PIN을 입력하세요</span>
+            <div class="pin-form">
+              <input class="pin-input" id="pin-1" type="password" maxlength="4" placeholder="• • • •" oninput="this.classList.remove('error')">
+              <button class="pin-submit" onclick="unlock(1, '2222')">열람하기</button>
+              <div class="pin-hint">PIN: 개인 지정 번호</div>
+            </div>
+          </div>
+          <div class="content-area" id="content-1">
+            <ul class="idea-list" id="ideas-1">
+              <li class="idea-item"><span class="idea-num">01</span><span>장인 손 클로즈업 — 바느질·다림질 디테일 릴스</span></li>
+              <li class="idea-item"><span class="idea-num">02</span><span>고객이 처음 정장 받는 순간 (언박싱 무드)</span></li>
+              <li class="idea-item"><span class="idea-num">03</span><span>결혼식·면접 전 "마지막 준비" 스토리텔링 피드</span></li>
+            </ul>
+            <button class="idea-add" onclick="showAddForm(1)">+ 아이디어 추가</button>
+            <div class="new-idea-form" id="form-1" style="display:none">
+              <input class="new-idea-input" id="input-1" placeholder="아이디어를 입력하세요" onkeydown="if(event.key==='Enter') addIdea(1)">
+              <button class="new-idea-ok" onclick="addIdea(1)">추가</button>
+            </div>
+            <div class="lock-again" onclick="relock(1)">🔒 다시 잠그기</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 윤경호 -->
+      <div class="member-card" id="card-2">
+        <div class="member-header">
+          <div>
+            <div class="member-name">윤경호</div>
+            <div class="member-role">팀원</div>
+          </div>
+          <div class="lock-badge" onclick="toggleLock(2)">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2zM7 6a5 5 0 0110 0v2H7V6zm5 9a2 2 0 110-4 2 2 0 010 4z"/></svg>
+          </div>
+        </div>
+        <div class="member-body">
+          <div class="locked-overlay" id="locked-2">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6A5 5 0 005 6v2H4a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2z"/></svg>
+            <span>PIN을 입력하세요</span>
+            <div class="pin-form">
+              <input class="pin-input" id="pin-2" type="password" maxlength="4" placeholder="• • • •" oninput="this.classList.remove('error')">
+              <button class="pin-submit" onclick="unlock(2, '3333')">열람하기</button>
+              <div class="pin-hint">PIN: 개인 지정 번호</div>
+            </div>
+          </div>
+          <div class="content-area" id="content-2">
+            <ul class="idea-list" id="ideas-2">
+              <li class="idea-item"><span class="idea-num">01</span><span>옥외·도심 로케 — 정장 입은 남성의 출근·이동 무드</span></li>
+              <li class="idea-item"><span class="idea-num">02</span><span>"나만의 정장" 커스터마이징 과정 카드뉴스 피드</span></li>
+              <li class="idea-item"><span class="idea-num">03</span><span>전후 비교: 기성복 vs 맞춤 정장 실루엣 비교 릴스</span></li>
+            </ul>
+            <button class="idea-add" onclick="showAddForm(2)">+ 아이디어 추가</button>
+            <div class="new-idea-form" id="form-2" style="display:none">
+              <input class="new-idea-input" id="input-2" placeholder="아이디어를 입력하세요" onkeydown="if(event.key==='Enter') addIdea(2)">
+              <button class="new-idea-ok" onclick="addIdea(2)">추가</button>
+            </div>
+            <div class="lock-again" onclick="relock(2)">🔒 다시 잠그기</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TAB 2: CONFIRMED ══ -->
+  <div class="tab-panel" id="tab-confirmed">
+    <div class="section-label">Confirmed Content</div>
+    <div class="section-title">확정 콘텐츠 목록</div>
+    <div class="section-desc">5월 7일 촬영에서 반드시 확보할 소재를 정리합니다.</div>
+
+    <div class="info-bar">
+      <div class="info-item">
+        <div class="info-key">Shooting Date</div>
+        <div class="info-val">2025년 5월 7일</div>
+      </div>
+      <div class="info-item">
+        <div class="info-key">Client</div>
+        <div class="info-val">로이스테일러</div>
+      </div>
+      <div class="info-item">
+        <div class="info-key">총 콘텐츠</div>
+        <div class="info-val" id="total-count">5개</div>
+      </div>
+      <div class="info-item">
+        <div class="info-key">확정</div>
+        <div class="info-val" id="confirmed-count">3개</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>플랫폼</th>
+            <th>콘텐츠명</th>
+            <th>촬영 필요 소재</th>
+            <th>담당</th>
+            <th>상태</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody id="confirmed-tbody">
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">01</td>
+            <td><span class="platform-tag tag-reels">릴스</span></td>
+            <td>피팅룸 비포/애프터</td>
+            <td>피팅 전·후 영상 클립 (세로형)</td>
+            <td>김창용</td>
+            <td><span class="status-pill s-confirmed"><span class="s-dot"></span>확정</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">02</td>
+            <td><span class="platform-tag tag-reels">릴스</span></td>
+            <td>원단 텍스처 슬로우 팬</td>
+            <td>원단 클로즈업 영상, 슬로우모션 가능한 조명 세팅</td>
+            <td>신선호</td>
+            <td><span class="status-pill s-confirmed"><span class="s-dot"></span>확정</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">03</td>
+            <td><span class="platform-tag tag-feed">피드</span></td>
+            <td>장인 손 디테일 컷</td>
+            <td>바느질·다림질 클로즈업 사진 10장↑</td>
+            <td>윤경호</td>
+            <td><span class="status-pill s-confirmed"><span class="s-dot"></span>확정</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">04</td>
+            <td><span class="platform-tag tag-feed">피드</span></td>
+            <td>착장 룩북 컷</td>
+            <td>고해상도 착장 사진, 자연광 or 스튜디오</td>
+            <td>김창용</td>
+            <td><span class="status-pill s-pending"><span class="s-dot"></span>검토 중</span></td>
+            <td>모델 섭외 여부 미정</td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">05</td>
+            <td><span class="platform-tag tag-blog">블로그</span></td>
+            <td>브랜드 스토리 소재</td>
+            <td>공방 전경·디테일 사진, 대표 인터뷰 영상</td>
+            <td>신선호</td>
+            <td><span class="status-pill s-draft"><span class="s-dot"></span>초안</span></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="add-row-btn" onclick="addRow()">+ 항목 추가</button>
+    </div>
+  </div>
+
+  <!-- ══ TAB 3: CHECKLIST ══ -->
+  <div class="tab-panel" id="tab-shooting">
+    <div class="section-label">Shooting Day</div>
+    <div class="section-title">촬영 체크리스트</div>
+    <div class="section-desc">5월 7일 현장에서 놓치지 말아야 할 항목들</div>
+
+    <div class="shooting-grid">
+      <div class="shoot-card">
+        <div class="shoot-card-title">장비 준비</div>
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" id="c1"><label for="c1">카메라 바디 + 충전 배터리 여분</label></li>
+          <li class="check-item"><input type="checkbox" id="c2"><label for="c2">세로형 촬영용 짐벌</label></li>
+          <li class="check-item"><input type="checkbox" id="c3"><label for="c3">클로즈업용 매크로 렌즈</label></li>
+          <li class="check-item"><input type="checkbox" id="c4"><label for="c4">조명 (링라이트 or 휴대용 LED)</label></li>
+          <li class="check-item"><input type="checkbox" id="c5"><label for="c5">외장 마이크 (인터뷰 대비)</label></li>
+          <li class="check-item"><input type="checkbox" id="c6"><label for="c6">SD 카드 여분 2장 이상</label></li>
+        </ul>
+      </div>
+
+      <div class="shoot-card">
+        <div class="shoot-card-title">현장 확인</div>
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" id="c7"><label for="c7">촬영 장소 사전 답사 또는 구글 맵 확인</label></li>
+          <li class="check-item"><input type="checkbox" id="c8"><label for="c8">주차 가능 여부 확인</label></li>
+          <li class="check-item"><input type="checkbox" id="c9"><label for="c9">자연광 시간대 파악 (오전 권장)</label></li>
+          <li class="check-item"><input type="checkbox" id="c10"><label for="c10">피팅룸 이용 시간 사전 협의</label></li>
+          <li class="check-item"><input type="checkbox" id="c11"><label for="c11">촬영 동의서 출력 (모델 있을 경우)</label></li>
+        </ul>
+      </div>
+
+      <div class="shoot-card">
+        <div class="shoot-card-title">콘텐츠 소재 확보</div>
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" id="c12"><label for="c12">릴스용 세로 영상 최소 5클립</label></li>
+          <li class="check-item"><input type="checkbox" id="c13"><label for="c13">피드용 정사진 최소 20컷</label></li>
+          <li class="check-item"><input type="checkbox" id="c14"><label for="c14">원단 클로즈업 사진·영상</label></li>
+          <li class="check-item"><input type="checkbox" id="c15"><label for="c15">공방 전경 와이드샷</label></li>
+          <li class="check-item"><input type="checkbox" id="c16"><label for="c16">브랜드 로고·간판 컷</label></li>
+          <li class="check-item"><input type="checkbox" id="c17"><label for="c17">비하인드 영상 (SNS 스토리용)</label></li>
+        </ul>
+      </div>
+
+      <div class="shoot-card">
+        <div class="shoot-card-title">촬영 후 처리</div>
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" id="c18"><label for="c18">현장에서 썸네일 컷 1차 확인</label></li>
+          <li class="check-item"><input type="checkbox" id="c19"><label for="c19">파일 백업 (클라우드 or 외장하드)</label></li>
+          <li class="check-item"><input type="checkbox" id="c20"><label for="c20">원본 파일명 정리 후 공유 폴더 업로드</label></li>
+          <li class="check-item"><input type="checkbox" id="c21"><label for="c21">촬영 완료 보고 슬랙 or 카카오톡 전달</label></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── TAB ──
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── LOCK / UNLOCK ──
+  const pins = { 0: '1111', 1: '2222', 2: '3333' };
+
+  function unlock(idx, correctPin) {
+    const input = document.getElementById('pin-' + idx);
+    if (input.value === correctPin) {
+      document.getElementById('locked-' + idx).style.display = 'none';
+      document.getElementById('content-' + idx).style.display = 'block';
+    } else {
+      input.classList.add('error');
+      input.value = '';
+      input.placeholder = '틀렸습니다';
+      setTimeout(() => { input.placeholder = '• • • •'; }, 1500);
+    }
+  }
+
+  function relock(idx) {
+    document.getElementById('locked-' + idx).style.display = 'flex';
+    document.getElementById('content-' + idx).style.display = 'none';
+    document.getElementById('pin-' + idx).value = '';
+  }
+
+  function toggleLock(idx) {
+    const locked = document.getElementById('locked-' + idx);
+    if (locked.style.display === 'none') {
+      relock(idx);
+    } else {
+      document.getElementById('pin-' + idx).focus();
+    }
+  }
+
+  // ── IDEAS ──
+  function showAddForm(idx) {
+    document.getElementById('form-' + idx).style.display = 'flex';
+    document.getElementById('input-' + idx).focus();
+  }
+
+  function addIdea(idx) {
+    const input = document.getElementById('input-' + idx);
+    const text = input.value.trim();
+    if (!text) return;
+    const list = document.getElementById('ideas-' + idx);
+    const num = String(list.children.length + 1).padStart(2, '0');
+    const li = document.createElement('li');
+    li.className = 'idea-item';
+    li.innerHTML = `<span class="idea-num">${num}</span><span>${text}</span>`;
+    list.appendChild(li);
+    input.value = '';
+    document.getElementById('form-' + idx).style.display = 'none';
+  }
+
+  // ── ADD ROW ──
+  let rowCount = 5;
+  function addRow() {
+    rowCount++;
+    const num = String(rowCount).padStart(2, '0');
+    const tbody = document.getElementById('confirmed-tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">${num}</td>
+      <td><span class="platform-tag tag-feed">피드</span></td>
+      <td contenteditable="true" style="outline:none;min-width:100px;">새 콘텐츠</td>
+      <td contenteditable="true" style="outline:none;">—</td>
+      <td contenteditable="true" style="outline:none;">—</td>
+      <td><span class="status-pill s-draft"><span class="s-dot"></span>초안</span></td>
+      <td contenteditable="true" style="outline:none;"></td>
+    `;
+    tbody.appendChild(tr);
+    document.getElementById('total-count').textContent = rowCount + '개';
+  }
+</script>
+</body>
+</html>
